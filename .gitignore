@@ -1,0 +1,10 @@
+.pio/
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+# Real link keys are generated per node and never committed.
+examples/*/link_keys.h
+master.key
