@@ -1,0 +1,12 @@
+# Static analysis of the library and the host programs (scripts/tidy.sh).
+# bugprone-easily-swappable-parameters is off: the byte-buffer interfaces (key, nonce, data,
+# length) are fixed by the AEAD and frame layout, and every call site is covered by known-answer
+# tests that would catch swapped arguments.
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  performance-*,
+  -bugprone-easily-swappable-parameters
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'lib/secure_link/include/.*'
