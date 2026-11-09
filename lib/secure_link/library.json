@@ -1,0 +1,12 @@
+{
+  "name": "secure_link",
+  "version": "0.1.0",
+  "description": "Authenticated, encrypted, replay-protected datagrams for SX127x LoRa links",
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "includeDir": "include",
+    "srcDir": "src"
+  }
+}
