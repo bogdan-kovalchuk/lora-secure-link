@@ -1,0 +1,29 @@
+{
+  "description": "Frames sealed by lib/secure_link (tools/gen_vectors). Test key 000102..1f; checked by tools/check_vectors.py.",
+  "vectors": [
+    {"name": "data-empty-payload", "type": "data", "src": 2, "dst": 1, "session": 1, "counter": 0,
+     "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+     "payload": "",
+     "frame": "110201000001000000d0edd259d30bf4183c2f77f65cc40ea7"},
+    {"name": "data-sensor-reading", "type": "data", "src": 2, "dst": 1, "session": 1, "counter": 1,
+     "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+     "payload": "a0a1a2a3a4a5",
+     "frame": "1102010000010000010efdd6091874c3e6666d869b2fdcb37968a8181b15f1"},
+    {"name": "command-one-byte", "type": "command", "src": 1, "dst": 2, "session": 1, "counter": 0,
+     "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+     "payload": "a0",
+     "frame": "120102000001000000fe3ad820169fe02c406768edd2964b28c2"},
+    {"name": "ack-empty", "type": "ack", "src": 2, "dst": 1, "session": 42, "counter": 2,
+     "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+     "payload": "",
+     "frame": "13020100002a00000282db8ec5bcd28b090d5b677aab83630a"},
+    {"name": "data-max-payload", "type": "data", "src": 3, "dst": 1, "session": 65535, "counter": 5,
+     "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+     "payload": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485",
+     "frame": "11030100ffff0000054c1e98b63d3d68735c8068d62634be3d68c2cb4ffa92dd3136da524f8577887dcc688188495662a74a1bd501a76a7d9fe3b91f594e89c009410dc058d5ace79d7b99fa2b0b9c7654902242d6a46509b329dd5a8f48be3e35b4fee1d2dea256170fcd44e3f2336707c4a2f2a29c806c6a43ec50bb512224047a400832775c6d532a40b8bfcc9f6ca7074d802cbd03782a41111449b6eb7ee362ad87854f5c8db16e889092da3f84c2f5d28c4e427acb78ab7813b4d04bc61e75d17d58de64b0e9193335fefea57ac8f468b8cd496b418fac809e0ecb253056151e7d04339cf6b4a62f57b2c2cc509e01ba4f30a159fc7f47d2612151ba"},
+    {"name": "command-high-ids", "type": "command", "src": 254, "dst": 253, "session": 1193046, "counter": 0,
+     "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+     "payload": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+     "frame": "12fefd123456000000e8dbe6f45b0e15527007d0ef8dbea6a9790820f47512d19a9310f01a1beed25f8793aea2da96ee62f99668975642e3a9"}
+  ]
+}
