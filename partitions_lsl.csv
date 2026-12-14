@@ -1,0 +1,12 @@
+# Default ESP32 4 MB layout with a dedicated NVS partition "lsl" for the link records.
+# The Arduino core formats the first NVS partition ("nvs") on its own when that partition is
+# full or from an older NVS version; "lsl" is never formatted automatically, because an
+# erased sender record would restart the sender at session 1 under the same key.
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,      data, nvs,     0x9000,   0x5000,
+otadata,  data, ota,     0xe000,   0x2000,
+app0,     app,  ota_0,   0x10000,  0x140000,
+app1,     app,  ota_1,   0x150000, 0x140000,
+lsl,      data, nvs,     0x290000, 0x6000,
+spiffs,   data, spiffs,  0x296000, 0x15A000,
+coredump, data, coredump,0x3F0000, 0x10000,
