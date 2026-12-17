@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-host-${{ hashFiles('platformio.ini', 'tools/requirements-dev.txt') }}
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libmbedtls-dev clang-format-18 clang-tidy-18
+          pip install platformio==6.1.19 -r tools/requirements-dev.txt
+      - name: Format and lint
+        run: |
+          find lib examples test tools -name '*.cpp' -o -name '*.h' | grep -v keys \
+            | xargs clang-format-18 --dry-run --Werror
+          bash scripts/tidy.sh
+          ruff check tools
+          ruff format --check tools
+          mypy
+      - name: Python tools tests with coverage
+        run: pytest --cov=tools --cov-report=term-missing --cov-fail-under=90
+      - name: Host tests
+        run: pio test -e native
+      - name: Host tests under ASan and UBSan
+        run: pio test -e native_sanitize
+      - name: Host test coverage (library and demo payload code)
+        run: bash scripts/coverage.sh
+      - name: Host demo (README example)
+        run: |
+          pio run -e host_demo
+          .pio/build/host_demo/program
+      - name: Vectors produced by the library match the file and the Python checker
+        run: |
+          pio run -e gen_vectors
+          .pio/build/gen_vectors/program > /tmp/frames.json
+          diff -u vectors/frames.json /tmp/frames.json
+          python tools/check_vectors.py vectors/frames.json
+
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-esp32-${{ hashFiles('platformio.ini') }}
+      - name: Install tools
+        run: pip install platformio==6.1.19 -r tools/requirements.txt
+      - name: Use the example (test) key headers
+        run: |
+          cp examples/sensor_node/link_keys.example.h examples/sensor_node/link_keys.h
+          cp examples/base_node/link_keys.example.h examples/base_node/link_keys.h
+      - name: Build both examples for ESP32
+        run: pio run -e sensor_node -e base_node
+      - name: No image or header contains the master key
+        run: |
+          python tools/provision_keys.py check --test-label example \
+            examples/*/link_keys*.h \
+            .pio/build/sensor_node/firmware.bin .pio/build/sensor_node/firmware.elf \
+            .pio/build/base_node/firmware.bin .pio/build/base_node/firmware.elf
+          python tools/provision_keys.py check --test-label demo examples/host_demo/*.h
+      - name: Example key headers match the provisioning tool
+        run: |
+          d=$(mktemp -d)
+          python tools/provision_keys.py header --test-label example --node 1 --link 1:2 --link 1:3 --out "$d/base.h"
+          python tools/provision_keys.py header --test-label example --node 2 --link 1:2 --out "$d/sensor.h"
+          python tools/provision_keys.py header --test-label demo --node 1 --link 1:2 --namespace base_keys --out "$d/demo_base.h"
+          python tools/provision_keys.py header --test-label demo --node 2 --link 1:2 --namespace sensor_keys --out "$d/demo_sensor.h"
+          diff "$d/base.h" examples/base_node/link_keys.example.h
+          diff "$d/sensor.h" examples/sensor_node/link_keys.example.h
+          diff "$d/demo_base.h" examples/host_demo/demo_base_keys.h
+          diff "$d/demo_sensor.h" examples/host_demo/demo_sensor_keys.h
