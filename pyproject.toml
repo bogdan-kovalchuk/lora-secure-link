@@ -1,0 +1,29 @@
+# Tool configuration for the Python host tools in tools/ (dependencies: tools/requirements*.txt).
+# The library and examples build with PlatformIO.
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["tools"]
+mypy_path = "tools"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["provision_keys", "check_vectors", "airtime"]
+ignore_missing_imports = false
+
+[tool.pytest.ini_options]
+testpaths = ["tools/tests"]
+pythonpath = ["tools"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["airtime", "check_vectors", "provision_keys"]
+
+[tool.coverage.run]
+# Coverage of the tools themselves; the test files are not counted.
+omit = ["tools/tests/*"]
